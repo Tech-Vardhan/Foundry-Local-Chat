@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "FoundryLocalChat (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "FoundryLocalChat (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

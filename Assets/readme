@@ -1,0 +1,40 @@
+Here is exactly where each of those 5 technologies is written in your application:
+
+1. WinUI 3 / Windows App SDK
+You can see this technology everywhere inside your .xaml and .xaml.cs files.
+
+File: MainPage.xaml
+Where it is: Every time you see XML-like tags such as <Grid>, <TextBox>, and <Button>, that is WinUI 3! It is the language (XAML) used to draw the native Windows UI.
+File: MainPage.xaml.cs
+Where it is: At the top of the file, you see using Microsoft.UI.Xaml.Controls;. This is the C# code interacting with the WinUI 3 window.
+2. CommunityToolkit.Mvvm
+You can find this library making your life easier in your ViewModel.
+
+File: ViewModels/MainViewModel.cs
+Where it is: Look for using CommunityToolkit.Mvvm.ComponentModel; and using CommunityToolkit.Mvvm.Input; at the top.
+Where it is: Look at the lines that say [ObservableProperty] (above your Prompt and Response variables) and [RelayCommand] (above your Ask() function). Because you added these Toolkit "tags", the library magically generates all the background code required to instantly update your WinUI 3 screen whenever the Response text changes!
+3. Microsoft AI Foundry Local
+This handles all the complex AI management and downloading.
+
+File: Services/AiService.cs
+Where it is: Look for using Microsoft.AI.Foundry.Local; at the top.
+Where it is: Inside your EnsureInitializedAsync() method.
+FoundryLocalManager.CreateAsync() (starts the manager)
+mgr.GetCatalogAsync() (fetches the list of AI models from the internet)
+catalog.GetModelAsync("qwen2.5-0.5b") (picks the Qwen model)
+model.DownloadAsync() and model.LoadAsync() (downloads and prepares the model)
+4. ONNX Runtime (with OpenVINO / DirectML)
+You actually don't "write" much code for this, because Microsoft AI Foundry handles it invisibly! However, it is explicitly loaded here:
+
+File: Services/AiService.cs
+Where it is: Look at the lines containing mgr.DownloadAndRegisterEpsAsync(...). "EP" stands for Execution Provider. This is the exact moment in the code where the app reaches out, downloads the Intel OpenVINO engine, and plugs it into the ONNX Runtime so your NPU can do the math.
+File: FoundryLocalChat.csproj (The project file)
+Where it is: The line <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" />. This is the Nuget package we added that physically brings the OpenVINO hardware drivers into your app.
+5. OpenAI SDK / Betalgo.Ranul.OpenAI
+This handles the actual chat conversation formatting.
+
+File: Services/AiService.cs
+Where it is: Look at the top for using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;.
+Where it is: Inside the AskStreamAsync(string prompt) method.
+new ChatMessage { Role = "user", Content = prompt } (This creates the standard OpenAI message format).
+_chatClient.CompleteChatStreamingAsync(...) (This is the standard OpenAI function that sends your message to the local Qwen model and asks it to stream back the answer, word by word!)
